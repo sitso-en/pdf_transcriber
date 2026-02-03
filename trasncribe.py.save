@@ -1,0 +1,110 @@
+from fpdf import FPDF
+
+class TranscriberPDF(FPDF):
+    def header(self):
+        if self.page_no() == 1:
+            self.set_font('Helvetica', 'B', 15)
+            self.cell(0, 10, 'Group Work: Image Transformations', ln=True, align='C')
+            self.ln(5)
+
+pdf = TranscriberPDF()
+pdf.set_auto_page_break(auto=True, margin=15)
+pdf.add_page()
+pdf.set_font("Helvetica", size=11)
+
+text_content = [
+    "Basically every point (pixel) in an image can be represented as a vector [x / y].",
+    "When we multiply this vector by a transformation matrix T, we get a new position [x' / y'].",
+    "",
+    "In graphics, images are treated as a collection of vectors.",
+    "By applying matrix we perform Linear Transformation meaning:",
+    "• the origin (0,0) stays fixed unless we use 3x3 matrices",
+    "• Grid lines remain parallel and evenly spaced.",
+    "",
+    "To stretch a coordinate space (image)",
+    "We apply a scaling matrix when we want to double the width of an image",
+    "scaling matrix [2 0] [x] = [2x] doubled width of image",
+    "               [0 1] [y]   [y]  vector",
+    "",
+    "Rotation",
+    "To rotate a point by an angle theta counterclockwise, we use the rotation matrix",
+    "R = [cos theta  -sin theta]",
+    "    [sin theta   cos theta]",
+    "",
+    "The first column [cos theta / sin theta] tells us where the point (1,0) lands after rotation.",
+    "The second column tells us where (0,1) lands.",
+    "By knowing where these basis vectors go ((1,0), (0,1)) the matrix automatically",
+    "knows where every other pixel in the image should go.",
+    "",
+    "Translation problem",
+    "2x2 matrices aren't enough for translation of an image (moving an image).",
+    "You cannot move an image by multiplying a 2x2 matrix because M * v will always be 0.",
+    "The origin would be stuck.",
+    "",
+    "To fix this, we use homogeneous coordinates by adding a third dimension (z=1)",
+    "and use a 3x3 matrix:",
+    "[1 0 tx] [x]   [x + tx]",
+    "[0 1 ty] [y] = [y + ty]",
+    "[0 0 1 ] [1]   [1     ]",
+    "",
+    "This shears the 3D space in a way that looks like a flat slide in 2D.",
+    "",
+    "In video games, computers use matrix multiplication because an object might",
+    "need to be scaled, rotated then moved. Calculations are done using matrix multiplication.",
+    "If S is Scaling, R is rotation and T is Translation, the computer calculates:",
+    "M_final = T x R x S",
+    "",
+    "M_final is applied by the computer to every pixel in one single pass.",
+    "This is how graphics cards (GPUs) render high-speed frames so efficiently.",
+    "",
+    "NB: In rotation and translating gives a different result than translating then rotating (A x B != B x A)",
+    "",
+    "Interpolation",
+    "Sometimes when you rotate or scale new coordinates might no land perfectly",
+    "on a whole pixel e.g., x = 24.3. This leads to Interpolation (averaging colors).",
+    "Interpolation is basically the math used to fill in the blanks.",
+    "",
+    "Explanation:",
+    "When you apply a transformation matrix to an image, the math often move a pixel",
+    "to a coordinate that doesn't exist on the grid. Eg. if you rotate a pixel at (1,1)",
+    "by 45 degrees, the new coordinates are approximately (0, 1.414).",
+    "Since computer screens can't display a fractional pixel the computer has to",
+    "decide what colour to put at the nearest integer coordinates like (0,1) and (0,2).",
+    "",
+    "How interpolation can be solved.",
+    "There are three main methods used in computer graphics to solve this mapping problem:",
+    "i. Nearest Neighbor Interpolation:",
+    "Simple method where the computer looks at the calculated coordinate (eg. 1.414)",
+    "and simply rounds it to the closest whole number (1).",
+    "",
+    "ii. Bilinear Interpolation:",
+    "The computer looks at the four surrounding pixels, calculates a weighted average",
+    "of their colours based on how close the calculated point is to each one.",
+    "",
+    "iii. Bicubic Interpolation:",
+    "Uses cubic polynomials to create a very smooth gradient. Preserves fine details",
+    "much better than bilinear but requires much more processing power.",
+    "",
+    "To effectively solve interpolation without using the three methods stated,",
+    "Forward vs. Backward mapping is used.",
+    "",
+    "Instead of moving a pixel from an 'old image' to the 'new image', the computer",
+    "looks at every pixel in the New Image and asks: 'Which pixel from the original",
+    "image should have ended up here?'",
+    "",
+    "Procedure:",
+    "1. Take the coordinate of a pixel in the target grid (x', y').",
+    "2. Multiply it by the Inverse matrix (M^-1) to find where it came from in the source image.",
+    "3. Use one of the interpolation methods above to 'sample' the colour from the source image.",
+    "",
+    "M^-1 * [x' / y' / 1] = [x / y / 1]",
+    "",
+    "This ensures that every single pixel in the new image gets assigned a color",
+    "and there are no 'holes' or gaps in the final result."
+]
+
+for line in text_content:
+    pdf.multi_cell(0, 7, line)
+
+pdf.output("algebra scripts.pdf")
+
